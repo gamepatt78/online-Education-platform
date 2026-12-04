@@ -1,9 +1,52 @@
 -- Run as the staging schema owner after authorized Flyway V1–V15.
 -- The staging runtime and diagnostics login roles must already exist.
 BEGIN;
-REVOKE ALL ON SCHEMA learnspace_staging FROM PUBLIC, anon, authenticated;
+DO $preflight$
+DECLARE missing text[];
+BEGIN
+    IF current_user <> 'learnspace_staging_owner' THEN
+        RAISE EXCEPTION 'Run as learnspace_staging_owner';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM generate_series(1, 15) AS required(version)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM learnspace_staging.flyway_schema_history h
+            WHERE h.version = required.version::text AND h.success
+        )
+    ) OR EXISTS (SELECT 1 FROM learnspace_staging.flyway_schema_history WHERE NOT success) THEN
+        RAISE EXCEPTION 'Staging requires successful Flyway V1–V15';
+    END IF;
+    SELECT array_agg(name ORDER BY name) INTO missing
+    FROM unnest(ARRAY[
+        'users', 'password_resets', 'admissions', 'feedback', 'payments',
+        'exam_logs', 'exam_submissions', 'monitoring_images', 'legacy_courses',
+        'legacy_enrollments', 'legacy_attendance', 'legacy_certificates',
+        'legacy_assignments', 'legacy_submissions', 'legacy_categories',
+        'legacy_notifications', 'legacy_quizzes', 'legacy_exam_results',
+        'platform_settings', 'official_exams', 'official_exam_attempts',
+        'assignment_work', 'assignment_attachments', 'flyway_schema_history',
+        'users_id_seq', 'password_resets_id_seq', 'admissions_id_seq',
+        'feedback_id_seq', 'exam_logs_id_seq', 'exam_submissions_id_seq',
+        'official_exams_id_seq'
+    ]) AS required(name)
+    WHERE NOT EXISTS (
+        SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'learnspace_staging' AND c.relname = required.name
+          AND c.relkind = CASE WHEN right(required.name, 4) = '_seq' THEN 'S'::"char" ELSE 'r'::"char" END
+    );
+    IF missing IS NOT NULL THEN
+        RAISE EXCEPTION 'Missing staging relations: %', missing;
+    END IF;
+END
+$preflight$;
+
+REVOKE ALL ON SCHEMA learnspace_staging FROM PUBLIC, anon, authenticated,
+    learnspace_staging_runtime, learnspace_staging_diagnostics;
+REVOKE ALL ON ALL TABLES IN SCHEMA learnspace_staging FROM PUBLIC, anon, authenticated,
+    learnspace_staging_runtime, learnspace_staging_diagnostics;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA learnspace_staging FROM PUBLIC, anon, authenticated,
+    learnspace_staging_runtime, learnspace_staging_diagnostics;
 GRANT USAGE ON SCHEMA learnspace_staging TO learnspace_staging_runtime, learnspace_staging_diagnostics;
-GRANT USAGE ON SCHEMA extensions TO learnspace_staging_runtime;
 
 GRANT SELECT ON
     learnspace_staging.users, learnspace_staging.password_resets, learnspace_staging.admissions,

@@ -26,7 +26,7 @@ Runtime variables:
 - DATABASE_URL uses the authorized project session pooler with sslmode=verify-full and a trusted CA. DATABASE_USERNAME uses the verified least-privilege role. DATABASE_PASSWORD and JWT_SECRET are newly rotated secrets.
 - CORS_ALLOWED_ORIGINS contains the exact approved Vercel preview origin and, after cutover, the production origin. LEARNSPACE_LEGACY_DATA_DIR=/tmp and LEARNSPACE_MONITOR_IMAGES_DIR=/tmp/monitor satisfy temporary directory configuration only.
 - LEARNSPACE_REQUIRE_POSTGRES_ONLY=true makes startup reject disabled durable modes and validates the schema through Flyway without migrating. Render also sets RENDER=true, which activates the gate by default with the prod profile. Set LEARNSPACE_POSTGRES_SETTINGS, LEARNSPACE_POSTGRES_COURSES, LEARNSPACE_POSTGRES_ENROLLMENTS, LEARNSPACE_POSTGRES_ATTENDANCE, LEARNSPACE_POSTGRES_CERTIFICATES, LEARNSPACE_POSTGRES_MONITORING, LEARNSPACE_POSTGRES_USERS, LEARNSPACE_POSTGRES_EXTRAS, LEARNSPACE_POSTGRES_PRACTICE_RESULTS and LEARNSPACE_POSTGRES_FORMS to true only after migration and reconciliation. The gate covers the current flags and does not certify missing workflows.
-- FRONTEND_URL and SUPABASE_URL are not consumed by the current Java runtime. Configure Storage credentials after the storage integration is implemented and verified.
+- FRONTEND_URL is not consumed by the Java runtime. SUPABASE_URL, LEARNSPACE_STORAGE_BUCKET and LEARNSPACE_STORAGE_SERVICE_KEY are used by the private attachment Storage integration; configure them only after the private bucket and rotated backend credential are ready.
 
 After test, security and migration gates pass, prepare the exact file list and run the following only with the required publication approvals:
 
@@ -40,7 +40,7 @@ After test, security and migration gates pass, prepare the exact file list and r
 Verify the remote commit, select that branch and compare the dashboard settings. After separate deployment approval, trigger one build. Verify the actual host URL, readiness, logs, resource use and restart recovery before configuring the Vercel preview.
 
 
-Use the CA path and exact verified pooler hostname in [Supabase setup](SUPABASE_SETUP.md). FRONTEND_URL remains unused by the Java backend. SUPABASE_URL is reserved for future storage integration. Confirm runtime access with the rotated non-owner role before enabling the service.
+Use the CA path and exact verified pooler hostname in [Supabase setup](SUPABASE_SETUP.md). FRONTEND_URL remains unused by the Java backend. SUPABASE_URL is consumed by the private Storage client; use the approved project origin and keep the service key backend-only. Confirm runtime access with the rotated non-owner role before enabling the service.
 
 For private assignment attachments set SUPABASE_URL to the actual project HTTPS origin, LEARNSPACE_STORAGE_BUCKET to the private bucket name, and LEARNSPACE_STORAGE_SERVICE_KEY as a backend-only secret. Create the bucket with a 5 MiB object limit and PDF, PNG and JPEG content types. Grant no public access and keep the project credential outside the Vercel artifact and Git. Downloads are mediated by the Spring backend, which checks current assignment ownership and returns no-store attachment responses. Do not use a public bucket. [Supabase private bucket behavior](https://supabase.com/docs/guides/storage/buckets/fundamentals)
 
@@ -50,7 +50,7 @@ Migrate and validate V13–V15 on the authorized target before starting this rel
 
 After publication approval, select codex/learnspace-render-release in the existing Spring staging dashboard and keep auto-deploy off. Keep the same Docker root, port and readiness settings above. V15 remains the schema target. The follow-up used no new environment flags. Keep LEARNSPACE_POSTGRES_EXTRAS=true so assignment history is reconciled with normalized submissions on reads.
 
-Use a private bucket named learnspace-private. Set SUPABASE_URL, LEARNSPACE_STORAGE_BUCKET=learnspace-private and LEARNSPACE_STORAGE_SERVICE_KEY through backend runtime settings. Use a rotated, authorized service-role credential compatible with the Storage REST bearer header. Configure a 5 MiB object maximum and allow application/pdf, image/png and image/jpeg. Do not grant client-side SELECT, INSERT, UPDATE or DELETE policies on that bucket to anon or authenticated roles. The Spring endpoints enforce ownership. Storage success paths were exercised with a local double. Hosted uploads, permissions and production secret rotation remain release gates.
+Use a private bucket named learnspace-private. Set SUPABASE_URL, LEARNSPACE_STORAGE_BUCKET=learnspace-private and LEARNSPACE_STORAGE_SERVICE_KEY through backend runtime settings. Current `sb_secret_` keys use the Storage `apikey` header only; legacy JWT service-role keys also use `Authorization: Bearer`. Configure a 5 MiB object maximum and allow application/pdf, image/png and image/jpeg. Do not grant client-side SELECT, INSERT, UPDATE or DELETE policies on that bucket to anon or authenticated roles. The Spring endpoints enforce ownership. Storage success paths were exercised with a local double. Hosted uploads, permissions and production secret rotation remain release gates.
 
 ## Final staging setup
 

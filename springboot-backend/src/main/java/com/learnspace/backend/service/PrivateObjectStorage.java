@@ -62,11 +62,14 @@ public class PrivateObjectStorage {
         return request("/storage/v1/object/" + (read ? "authenticated/" : "") + bucket + "/assignments/" + id);
     }
 
-    private HttpRequest.Builder request(String endpoint) {
+    HttpRequest.Builder request(String endpoint) {
         if (origin.isBlank()) throw unavailable();
-        return HttpRequest.newBuilder(URI.create(origin + endpoint))
-                .header("Authorization", "Bearer " + key).header("apikey", key)
-                .timeout(Duration.ofSeconds(15));
+        var request = HttpRequest.newBuilder(URI.create(origin + endpoint))
+                .header("apikey", key).timeout(Duration.ofSeconds(15));
+        if (!key.startsWith("sb_secret_")) {
+            request.header("Authorization", "Bearer " + key);
+        }
+        return request;
     }
 
     private <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> handler) {
