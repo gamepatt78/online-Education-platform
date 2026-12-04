@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: learnspace_local
+      POSTGRES_USER: learnspace_local
+      POSTGRES_PASSWORD: ${LEARNSPACE_LOCAL_DB_PASSWORD:?Set LEARNSPACE_LOCAL_DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -U, learnspace_local, -d, learnspace_local]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  backend:
+    image: ${LEARNSPACE_LOCAL_IMAGE:-learnspace-backend:local}
+    build: ./springboot-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${LEARNSPACE_LOCAL_PORT:-8080}:8080'
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:postgresql://postgres:5432/learnspace_local
+      DATABASE_USERNAME: learnspace_local
+      DATABASE_PASSWORD: ${LEARNSPACE_LOCAL_DB_PASSWORD:?Set LEARNSPACE_LOCAL_DB_PASSWORD}
+      JWT_SECRET: ${LEARNSPACE_LOCAL_JWT_SECRET:?Set LEARNSPACE_LOCAL_JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      FLYWAY_ENABLED: 'true'
+      LEARNSPACE_LEGACY_DATA_DIR: /tmp
+      LEARNSPACE_MONITOR_IMAGES_DIR: /tmp/learnspace-monitor
+      LEARNSPACE_POSTGRES_COURSES: 'true'
+      LEARNSPACE_POSTGRES_ENROLLMENTS: 'true'
+      LEARNSPACE_POSTGRES_ATTENDANCE: 'true'
+      LEARNSPACE_POSTGRES_CERTIFICATES: 'true'
+      LEARNSPACE_POSTGRES_MONITORING: 'true'
+      LEARNSPACE_POSTGRES_USERS: 'true'
+      LEARNSPACE_POSTGRES_EXTRAS: 'true'
+      LEARNSPACE_POSTGRES_PRACTICE_RESULTS: 'true'
+volumes:
+  postgres-data:

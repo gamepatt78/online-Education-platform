@@ -1,0 +1,63 @@
+services:
+  - type: web
+    name: learnspace-backend
+    runtime: docker
+    branch: codex/learnspace-render-release
+    plan: free
+    region: oregon
+    rootDir: springboot-backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: '8080'
+      - key: FLYWAY_ENABLED
+        value: 'false'
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: PT8H
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: SUPABASE_URL
+        value: https://gllmcfchozsshhpwntpe.supabase.co
+      - key: LEARNSPACE_STORAGE_BUCKET
+        value: learnspace-private
+      - key: LEARNSPACE_STORAGE_SERVICE_KEY
+        sync: false
+      - key: LEARNSPACE_LEGACY_DATA_DIR
+        value: /tmp
+      - key: LEARNSPACE_MONITOR_IMAGES_DIR
+        value: /tmp/learnspace-monitor
+      - key: LEARNSPACE_REQUIRE_POSTGRES_ONLY
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_SETTINGS
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_COURSES
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_ENROLLMENTS
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_ATTENDANCE
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_CERTIFICATES
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_MONITORING
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_USERS
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_EXTRAS
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_PRACTICE_RESULTS
+        value: 'true'
+      - key: LEARNSPACE_POSTGRES_FORMS
+        value: 'true'

@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+.mvn
+target
+docs
+README.md
+*.log
+*.dump
+*.key
+*.pem

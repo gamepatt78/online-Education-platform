@@ -1,0 +1,17 @@
+#assessment-work { max-width: 70rem; margin: 1.5rem auto; padding: 1rem; }
+#assessment-work section, #assessment-work form { margin-block: 1rem; }
+#assessment-work label { display: block; margin-block: .6rem; }
+#assessment-work input:not([type=radio]), #assessment-work select, #assessment-work textarea { display: block; max-width: 100%; }
+#assessment-work textarea { width: min(100%, 36rem); min-height: 5rem; }
+#assessment-work button { margin: .25rem; padding: .5rem; }
+#assessment-work fieldset { min-width: 0; overflow-wrap: anywhere; padding: .5rem; }
+#assessment-work p, #assessment-work h3, #assessment-work li { overflow-wrap: anywhere; }
+
+@media (max-width: 700px) {
+  .admin-examinations { display: block; }
+  .admin-examinations .admin-sidebar { position: static; width: 100%; }
+  .admin-examinations .admin-nav { display: flex; flex-wrap: wrap; padding: .5rem; }
+  .admin-examinations .admin-nav li a { gap: .4rem; padding: .5rem; }
+  .admin-examinations .admin-main { margin-left: 0; min-width: 0; }
+  .admin-examinations .admin-header { padding-inline: 1rem; }
+}

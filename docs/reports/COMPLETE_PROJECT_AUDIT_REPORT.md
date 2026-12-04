@@ -120,7 +120,7 @@ Online Education/
 
 ### [P0 - Critical] Hardcoded Credentials in Source Code
 - **Location:** `design/app.py:15`
-- **Finding:** Hardcoded plaintext database password (`Jacksparow12#`) was committed to source code.
+- **Finding:** Hardcoded plaintext database password (`[redacted credential]`) was committed to source code.
 - **Fix Implemented:** Parameterized database credentials using `os.getenv("DB_PASSWORD")` and migrated secrets into `.env.example`.
 
 ### [P1 - High] Fragmented & Conflicting Backend Servers

@@ -1,0 +1,23 @@
+# Migration report
+
+V1–V12 remain intact. Existing durable modes cover settings, courses, enrollments, attendance, certificates, monitoring writes, SQL-backed user views, supporting records, practice results and admissions/feedback. Some of these use PostgreSQL JSONB compatibility snapshots. The optional startup gate checks their flags and Flyway history. It cannot establish parity for absent workflows.
+
+Practice results are distinct from official examinations and remain intact. Official scheduling, attempts, server-side answers and published scoring are incomplete. Teacher assignment creation exists. Student submission, grading and private attachments are incomplete. Historical monitoring import and legacy uploads require source manifests, owner checks, idempotent import, cryptographic file digests and reconciliation. Preserve any unavailable source inventory and record retention gaps.
+
+## Monitoring snapshot import
+
+The monitoring importer accepts an explicit exam_logs.json snapshot and an optional absolute directory holding the PNG and JPEG files referenced by that snapshot. Use a consistent backup of both. It preserves numeric log IDs, verified student ownership, details, image names, image bytes and timezone-aware timestamps. Apply takes a database lock to serialize monitoring writes. Duplicate IDs or images, missing files, conflicting destination rows and unresolved students are reported and block the entire apply. It does not guess identities or restore fields absent from the snapshot. Legacy Java retained only up to 100 JSON monitoring events, so count any recoverable database exports separately.
+
+Set LEARNSPACE_MONITOR_IMPORT_FILE, LEARNSPACE_MONITOR_IMPORT_IMAGES and LEARNSPACE_IMPORT_DATABASE_URL outside Git. Test against an isolated database with Flyway V1–V12 and imported accounts. Run node server/scripts/import-legacy-monitoring.js for the default read-only dry run. Review row-level issue reasons and totals, then use --apply only on an authorized target. Repeat the dry run or apply to verify equality. Exit 2 means conflicts and a rolled-back import. Exit 1 means operational failure. Preserve raw source files separately.
+
+## Assessment and private attachment migrations
+
+V13 adds official exams and one PostgreSQL attempt per student and exam. V14 adds one graded assignment submission per student and assignment. V15 adds private attachment metadata linked to that submission. V1–V12 and the existing practice flow remain intact. Exams and assignments use the existing course and enrollment identity checks. Configure the existing PostgreSQL course, enrollment and catalog flags before allowing hosted use.
+
+The official exam workflow supports scheduling multiple-choice questions on creation, access windows, one timed attempt, saved answers, server-scored submission and publication after closing. Student payloads exclude correct-answer keys. Staff listing and publication use the existing teacher or administrator route protection. Scheduled questions can now be edited through the teacher and administrator APIs before attempts exist. The edit and start actions serialize on the same exam row. The admin examination page displays participation details and publishes closed exams.
+
+Assignment work supports existing published assignments, UTC deadlines, duplicate prevention, student-owned submission reads and course-owner grading. Assignment uploads accept bounded PDF, PNG and JPEG bytes. The API stores UUID object references in PostgreSQL and streams downloads through the authenticated backend. Rollback tries to delete the uploaded object. If a crash or storage outage interrupts cleanup, reconcile private objects against metadata before deleting anything. With PostgreSQL extras enabled, counters and course reports include normalized assignment work and retain legacy-only rows. An overlapping legacy row is suppressed by assignment and account identity. The newer assignment grade takes precedence.
+
+V15 follow-up required no additional migration. Question marks are optional in the existing JSONB structure and default to one for old exams, preserving existing results. GET /api/teachers/official-exams/{id} and its admin counterpart return authorized details. PUT to either route plus /questions replaces the ordered question set and refuses changes after an attempt begins. The existing publish routes finalize outstanding attempts before exposing results. V1–V15 are unchanged.
+
+The release rehearsal migrated the isolated learnspace_staging schema through V15 with a separate owner and then started a restricted runtime with Flyway execution disabled. The grant script and role format are documented in [Supabase setup](SUPABASE_SETUP.md). Hosted migration remains an approval gate.

@@ -101,3 +101,5 @@ erDiagram
    npm run db:migrate
    ```
    *This executes all DDL queries, creates indexes and constraints, and seeds default instructor/student accounts.*
+
+For the current Render/Supabase boundary and database setup, see [Supabase setup](SUPABASE_SETUP.md), [migration status](MIGRATION_REPORT.md) and [backup and restore](BACKUP_AND_RESTORE.md). Flyway V1–V12 remain unchanged.

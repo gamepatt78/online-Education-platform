@@ -72,7 +72,7 @@ async function runTests() {
     ]);
     writeData('courses', [
       { id: 10, title: 'Teacher-owned course', category: 'Test', status: 'published', teacher_id: 2, teacher_email: 'teacher@example.test' },
-      { id: 20, title: 'Other teacher course', category: 'Test', status: 'published', teacher_id: 3, teacher_email: 'other-teacher@example.test' }
+      { id: 20, title: 'Other teacher course', category: 'Test', status: 'published', teacher_id: 2, teacher_email: 'other-teacher@example.test' }
     ]);
     writeData('enrollments', [
       { id: 1, user_id: 1, user_email: 'student@example.test', course_id: 10, course_title: 'Teacher-owned course', status: 'active', progress: 10 },
@@ -102,6 +102,15 @@ async function runTests() {
     const health = await makeRequest(port, '/api/health');
     assert.strictEqual(health.status, 200, 'Health endpoint must return 200');
     assert.strictEqual(health.body.status, 'online', 'Status must be online');
+    assert.strictEqual(health.headers['x-powered-by'], undefined);
+    assert.strictEqual(health.headers['x-content-type-options'], 'nosniff');
+    assert.strictEqual(health.headers['x-frame-options'], 'SAMEORIGIN');
+    assert.strictEqual(health.headers['referrer-policy'], 'strict-origin-when-cross-origin');
+    const deniedOrigin = await makeRequest(port, '/api/health', 'GET', null, null, 'https://denied.example.test');
+    assert.strictEqual(deniedOrigin.status, 403);
+    assert.strictEqual(deniedOrigin.headers['access-control-allow-origin'], undefined);
+    const readiness = await makeRequest(port, '/api/ready');
+    assert.strictEqual(readiness.status, 503, 'Readiness requires a working PostgreSQL connection');
     const renderFont = await makeRequest(
       port,
       '/assets/vendor/fontawesome/webfonts/fa-solid-900.woff2',
@@ -137,6 +146,14 @@ async function runTests() {
     });
     assert.strictEqual(registration.status, 201);
     assert.ok(!Object.prototype.hasOwnProperty.call(registration.body.user, 'password_hash'));
+    const concurrentRegistrations = await Promise.all(['race@example.test', 'RACE@example.test'].map(email =>
+      makeRequest(port, '/api/auth/register', 'POST', {
+        name: 'Concurrent Student', email, phone: '9876543210', dob: '2000-01-01', password: 'StrongPass-1'
+      })
+    ));
+    assert.deepStrictEqual(concurrentRegistrations.map(response => response.status).sort(), [201, 400]);
+    const storedUsers = JSON.parse(fs.readFileSync(path.join(TEST_DATA_DIR, 'users.json'), 'utf8'));
+    assert.strictEqual(storedUsers.filter(user => user.email === 'race@example.test').length, 1);
     const invalidTeacherApplication = await makeRequest(port, '/api/auth/register-teacher', 'POST', {
       name: 'Pending Teacher',
       email: 'new-teacher@example.test',
@@ -303,6 +320,7 @@ async function runTests() {
       name: 'Updated Student', phone: '9123456789', dob: '2000-02-03', designation: 'Computer Science'
     }, studentToken);
     assert.strictEqual(profileUpdate.status, 200);
+    assert.strictEqual(profileUpdate.body.data.dob, '2000-02-03');
     const profileAfterUpdate = await makeRequest(port, '/api/students/profile', 'GET', null, studentToken);
     assert.deepStrictEqual(profileAfterUpdate.body.data, {
       id: 1,
@@ -397,6 +415,9 @@ async function runTests() {
     assert.strictEqual(savedExamResult.body.data.user_id, 1);
     assert.strictEqual(savedExamResult.body.data.user_email, 'student@example.test');
     assert.strictEqual(savedExamResult.body.data.verified, false);
+    writeData('exam_results', [savedExamResult.body.data, {
+      id: 999, user_id: 1, user_email: 'other-student@example.test', score: 90
+    }]);
     const ownExamResults = await makeRequest(port, '/api/students/exam-results', 'GET', null, studentToken);
     assert.strictEqual(ownExamResults.body.data.length, 1);
     assert.strictEqual(ownExamResults.body.data[0].score, 5);

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f9ff">
+    <title>Teacher Registration | Learnspace</title>
+    <link rel="stylesheet" href="/assets/css/portal-sign-in.css">
+    <link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="/teacher/css/register.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/" aria-label="Learnspace home">
+                <span class="brand-mark" aria-hidden="true"><i class="fas fa-graduation-cap"></i></span>
+                <span>learnspace</span>
+            </a>
+            <button class="nav-toggle" type="button" aria-controls="teacher-nav" aria-expanded="false" aria-label="Open navigation">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+            <nav id="teacher-nav" class="site-nav" aria-label="Main navigation">
+                <div class="nav-links">
+                    <a href="/">Home</a>
+                    <a href="/#courses">Courses</a>
+                    <a href="/#learning">About</a>
+                    <a href="/teacher/htmlfiles/contact-support.html">Contact</a>
+                </div>
+                <div class="nav-actions">
+                    <a href="/student/html/login.html">Student Login</a>
+                    <a href="/teacher/htmlfiles/teacher-login.html">Teacher Login</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="register-shell">
+        <section class="portal-intro" aria-labelledby="portal-title">
+            <p class="portal-badge"><i class="fas fa-chalkboard-user" aria-hidden="true"></i> Teacher Portal</p>
+            <h1 id="portal-title">Join Learnspace <span>as an Educator</span></h1>
+            <p class="portal-description">Create your teacher account, share your qualifications, and start your journey toward delivering engaging online education.</p>
+            <ul class="portal-features">
+                <li><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span> Create and manage courses</li>
+                <li><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg></span> Track student progress</li>
+                <li><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 6 2 2 4-4"/></svg></span> Manage assignments and attendance</li>
+                <li><span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="var(--icon-bg)"/><path d="M9 12h6m-6 4h6"/></svg></span> Build an engaging learning experience</li>
+            </ul>
+            <div class="portal-art">
+                <img src="/assets/images/teacher-portal-illustration.webp" alt="" width="720" height="480">
+            </div>
+        </section>
+
+        <section class="login-container register-container" aria-labelledby="pageTitle">
+            <header class="card-header">
+                <div class="login-mark" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+                <div>
+                    <h2 id="pageTitle">Teacher Registration</h2>
+                    <p class="login-description">Complete your profile to apply for a teaching account.</p>
+                </div>
+            </header>
+
+            <div class="availability-note" role="note">
+                <i class="fas fa-shield-halved note-icon" aria-hidden="true"></i>
+                <div>
+                    <strong>Teacher applications require administrator approval.</strong>
+                    <span>You can sign in after an administrator activates your account.</span>
+                </div>
+            </div>
+
+            <form id="registerForm">
+                <p class="registration-progress" id="registrationProgress" aria-live="polite" hidden></p>
+                <section class="registration-section" aria-labelledby="personalHeading" data-registration-step>
+                    <h3 id="personalHeading">Personal information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="regName">Full name <span aria-hidden="true">*</span></label>
+                            <input type="text" id="regName" name="name" autocomplete="name" maxlength="60" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="regEmail">Email address <span aria-hidden="true">*</span></label>
+                            <input type="email" id="regEmail" name="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="registration-section" aria-labelledby="contactHeading" data-registration-step>
+                    <h3 id="contactHeading">Phone and date of birth</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="regPhone">Phone number <span aria-hidden="true">*</span></label>
+                            <input type="tel" id="regPhone" name="phone" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" title="Enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9." placeholder="10-digit mobile number" aria-describedby="phoneHint" required>
+                            <small class="form-hint" id="phoneHint">Use a 10-digit Indian mobile number.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="regDob">Date of birth <span aria-hidden="true">*</span></label>
+                            <input type="date" id="regDob" name="dob" autocomplete="bday" required>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="registration-section" aria-labelledby="professionalHeading" data-registration-step>
+                    <h3 id="professionalHeading">Professional details</h3>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="regDesignation">Current designation <span aria-hidden="true">*</span></label>
+                            <input type="text" id="regDesignation" name="designation" maxlength="100" placeholder="e.g. Mathematics Teacher" required>
+                        </div>
+                    </div>
+                </section>
+                <section class="degrees-section" aria-labelledby="degreesHeading" data-registration-step>
+                    <div class="section-heading">
+                        <div>
+                            <h3 id="degreesHeading"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Education</h3>
+                            <p>Add your previous degree details.</p>
+                        </div>
+                        <span class="optional-label">Optional</span>
+                    </div>
+
+                    <div id="degreesList">
+                        <div class="degree-entry">
+                            <div class="form-group">
+                                <label class="visually-hidden">Degree name</label>
+                                <input type="text" name="degree[]" placeholder="Degree name" aria-label="Degree name">
+                            </div>
+                            <div class="form-group">
+                                <label class="visually-hidden">University</label>
+                                <input type="text" name="university[]" placeholder="University" aria-label="University">
+                            </div>
+                            <div class="form-group">
+                                <label class="visually-hidden">Year</label>
+                                <input type="number" name="year[]" placeholder="Year" min="1950" aria-label="Year">
+                            </div>
+                            <button type="button" class="remove-degree" aria-label="Remove degree" hidden>Remove</button>
+                        </div>
+                    </div>
+
+                    <div class="degree-actions">
+                        <button type="button" id="addDegree" class="secondary-btn">
+                            <span aria-hidden="true">+</span> Add another degree
+                        </button>
+                        <div id="degreeNavigation" class="degree-navigation" hidden>
+                            <button type="button" class="secondary-btn" id="previousDegree" aria-label="Previous degree">‹</button>
+                            <span id="degreePosition" aria-live="polite"></span>
+                            <button type="button" class="secondary-btn" id="nextDegree" aria-label="Next degree">›</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="registration-section" aria-labelledby="securityHeading" data-registration-step>
+                    <h3 id="securityHeading">Account security</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="regPassword">Create password <span aria-hidden="true">*</span></label>
+                            <input type="password" id="regPassword" name="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+                            <small class="form-hint">Use at least 8 characters.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="regConfirmPassword">Confirm password <span aria-hidden="true">*</span></label>
+                            <input type="password" id="regConfirmPassword" name="confirmPassword" autocomplete="new-password" minlength="8" maxlength="72" required>
+                        </div>
+                    </div>
+                </section>
+                <div class="form-actions">
+                    <button type="button" class="secondary-btn" id="previousStep" hidden>Back</button>
+                    <button type="button" class="submit-btn" id="nextStep" hidden>Continue <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                    <button type="submit" class="submit-btn">Submit application <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                </div>
+                <p id="registrationStatus" class="status-message" role="status" aria-live="polite" aria-atomic="true"></p>
+            </form>
+
+            <p class="login-footer">Already have an account? <a href="/teacher/htmlfiles/teacher-login.html">Sign in</a></p>
+        </section>
+    </main>
+    <script src="/assets/js/portal-navigation.js"></script>
+    <script src="/teacher/js/register.js"></script>
+</body>
+</html>

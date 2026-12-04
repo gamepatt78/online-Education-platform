@@ -4,8 +4,15 @@ package-lock.json.bak
 
 # Environment Variables & Secrets
 .env
+.env.*
+!.env.example
 .env.local
 .env.*.local
+*.key
+*.p12
+*.pfx
+*.dump
+*.backup
 
 # Operating System & IDE Files
 .DS_Store
@@ -28,8 +35,8 @@ env/
 
 # Temporary Runtime Data & Camera Captures
 server/data/*.json
-design/monitor_events/images/*.jpg
-design/monitor_events/images/*.png
+design/monitor_events/
 *.tmp
 PROJECT_FILE_LIST.txt
 PROJECT_FOLDER_LIST.txt
+docs/verification-evidence/

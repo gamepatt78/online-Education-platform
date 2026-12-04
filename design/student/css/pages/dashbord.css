@@ -267,8 +267,8 @@ button:focus-visible {
 .hero-visual::before {
   position: absolute;
   z-index: -2;
-  width: min(390px, 78vw);
-  height: min(330px, 68vw);
+  width: min(390px, 80%);
+  aspect-ratio: 39 / 33;
   border-radius: 48% 52% 56% 44% / 49% 43% 57% 51%;
   background: linear-gradient(140deg, #eeedff, #dff4ef 92%);
   content: "";
@@ -283,14 +283,14 @@ button:focus-visible {
 }
 
 .orbit-one {
-  width: 430px;
-  height: 300px;
+  width: min(430px, 78%);
+  aspect-ratio: 43 / 30;
   transform: rotate(-30deg);
 }
 
 .orbit-two {
-  width: 360px;
-  height: 420px;
+  width: min(360px, 68%);
+  aspect-ratio: 6 / 7;
   transform: rotate(35deg);
 }
 
@@ -911,14 +911,6 @@ button:focus-visible {
   .hero-visual {
     min-height: 335px;
     margin-top: 7px;
-  }
-
-  .orbit-one {
-    width: min(390px, 90vw);
-  }
-
-  .orbit-two {
-    width: min(340px, 82vw);
   }
 
   .trust-strip {

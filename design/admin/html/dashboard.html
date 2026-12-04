@@ -22,6 +22,7 @@
       <li><a href="categories.html"><i class="fas fa-tags"></i> Categories</a></li>
       <li><a href="enrollments.html"><i class="fas fa-user-check"></i> Enrollments</a></li>
       <li><a href="assignments.html"><i class="fas fa-tasks"></i> Assignments</a></li>
+      <li><a href="examinations.html"><i class="fas fa-list-check"></i> Examinations</a></li>
       <li><a href="reports.html"><i class="fas fa-chart-pie"></i> Reports</a></li>
       <li><a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a></li>
       <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
@@ -40,8 +41,8 @@
       <div class="admin-user-profile">
         <div class="admin-avatar"><i class="fas fa-user-shield"></i></div>
         <div>
-          <div style="font-weight: 700;">Administrator</div>
-          <div style="font-size: 0.8rem; color: var(--admin-text-muted);">admin@edu.com</div>
+          <div id="dashboard-admin-name" style="font-weight: 700;">Administrator</div>
+          <div id="dashboard-admin-email" style="font-size: 0.8rem; color: var(--admin-text-muted);"></div>
         </div>
       </div>
     </header>
@@ -77,6 +78,20 @@
           </div>
           <div class="icon-box icon-amber"><i class="fas fa-certificate"></i></div>
         </div>
+        <div class="stat-card">
+          <div class="info">
+            <h3>Assignment Submissions</h3>
+            <p id="stat-submissions">--</p>
+          </div>
+          <div class="icon-box icon-blue"><i class="fas fa-file-circle-check"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="info">
+            <h3>Pending Evaluations</h3>
+            <p id="stat-pending-evaluations">--</p>
+          </div>
+          <div class="icon-box icon-amber"><i class="fas fa-clipboard-check"></i></div>
+        </div>
       </div>
 
       <!-- Quick Action Panel & Recent Lists -->
@@ -107,20 +122,20 @@
           </div>
           <div style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span>Database Engine:</span>
-              <span class="badge badge-success">PostgreSQL 18</span>
+              <span>Database:</span>
+              <span id="dashboard-database-status" class="badge badge-info">Checking…</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span>LMS REST APIs:</span>
-              <span class="badge badge-success">Operational</span>
+              <span id="dashboard-api-status" class="badge badge-info">Checking…</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span>Role Authorization:</span>
-              <span class="badge badge-info">Active</span>
+              <span id="dashboard-role-status" class="badge badge-info">Checking…</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span>AI Proctoring Service:</span>
-              <span class="badge badge-success">Monitoring Active</span>
+              <span class="badge badge-info">Status unavailable</span>
             </div>
           </div>
         </div>

@@ -16,11 +16,18 @@ const teacherRoutes = require('./routes/teacherRoutes');
 
 const authController = require('./controllers/authController');
 const academicController = require('./controllers/academicController');
-const db = require('./config/db');
 const { verifyToken, requireRole } = require('./middleware/authMiddleware');
 const { validateLogin, validateRegister } = require('./validators/authValidator');
+const springStudentReads = require('./middleware/springStudentReads');
 
+const springStudentOrigin = process.env.LEARNSPACE_SPRING_STUDENT_ORIGIN;
+if (springStudentOrigin && process.env.NODE_ENV !== 'development') {
+  throw new Error('LEARNSPACE_SPRING_STUDENT_ORIGIN can only be used in development.');
+}
+
+const db = require('./config/db');
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 5000;
 const PUBLIC_STATIC_EXTENSIONS = new Set([
   '.html', '.css', '.js',
@@ -30,6 +37,14 @@ const PUBLIC_STATIC_EXTENSIONS = new Set([
 ]);
 
 // Middleware
+app.use((_req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'X-Frame-Options': 'SAMEORIGIN'
+  });
+  next();
+});
 const localOrigins = [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`];
 const configuredOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
@@ -46,7 +61,9 @@ const allowedOrigins = new Set([...localOrigins, ...configuredOrigins, ...render
 app.use(cors({
   origin(origin, callback) {
     if (!origin || allowedOrigins.has(origin)) return callback(null, true);
-    return callback(new Error('CORS origin is not allowed.'));
+    const error = new Error('CORS origin is not allowed.');
+    error.status = 403;
+    return callback(error);
   }
 }));
 app.use(bodyParser.json({ limit: '20mb' }));
@@ -59,6 +76,15 @@ app.use((req, res, next) => {
   }
   next();
 });
+if (process.env.NODE_ENV === 'development') {
+  app.use((req, res, next) => {
+    res.set('X-Learnspace-Backend', 'express');
+    next();
+  });
+}
+if (springStudentOrigin) {
+  app.use(springStudentReads(springStudentOrigin));
+}
 
 // Database Health & System Status Endpoint
 app.get('/api/health', (req, res) => {
@@ -72,6 +98,11 @@ app.get('/api/health', (req, res) => {
     },
     version: '2.0.0-production'
   });
+});
+
+app.get('/api/ready', async (req, res) => {
+  if (await db.checkReadiness()) return res.json({ status: 'ready' });
+  return res.status(503).json({ status: 'unavailable' });
 });
 
 // Modular REST API Routes
@@ -134,13 +165,39 @@ app.use((error, req, res, next) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`=======================================================`);
     console.log(`🚀 Online Education Platform Live on http://localhost:${PORT}`);
     console.log(`📊 PostgreSQL Connection Status: ${db.isPostgresConnected() ? 'CONNECTED' : 'STANDBY/FALLBACK'}`);
     console.log(`📁 Static Frontend Directory: ${FRONTEND_DIR}`);
     console.log(`=======================================================`);
   });
+
+  let shuttingDown = false;
+  function shutdown() {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    const deadline = setTimeout(() => {
+      console.error('Express shutdown timed out.');
+      process.exit(1);
+    }, 25000);
+    deadline.unref();
+
+    server.close(async error => {
+      try {
+        if (db.pool) await db.pool.end();
+        if (error) throw error;
+      } catch {
+        console.error('Express shutdown failed.');
+        process.exitCode = 1;
+      } finally {
+        clearTimeout(deadline);
+      }
+    });
+  }
+
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
 }
 
 module.exports = app;

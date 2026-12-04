@@ -1,0 +1,218 @@
+.register-shell {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 4.5rem);
+    width: min(100% - 4rem, 74rem);
+    margin-inline: auto;
+    min-height: calc(100svh - 4.6rem - 1px);
+    align-content: center;
+    padding-block: 1.25rem;
+}
+
+.register-shell .portal-intro {
+    position: sticky;
+    top: 2rem;
+    padding-top: clamp(.5rem, 2.25vw, 2rem);
+}
+
+.register-shell .portal-intro h1 {
+    font-size: clamp(2.35rem, 4.25vw, 3.6rem);
+}
+
+.register-shell .portal-art img { max-height: clamp(7rem, 23svh, 14rem); }
+.register-container [hidden] { display: none; }
+#registerForm[data-complete] :is(.registration-progress, [data-registration-step], .form-actions) { display: none; }
+
+.register-container {
+    text-align: left;
+    padding: clamp(1.15rem, 3vw, 2.25rem);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-bottom: 1.15rem;
+}
+
+.card-header .login-mark {
+    flex: 0 0 3.35rem;
+    height: 3.35rem;
+    margin: 0;
+}
+
+.card-header .login-description {
+    margin: .35rem 0 0;
+}
+
+.availability-note {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    margin-bottom: 1.3rem;
+    padding: .8rem .9rem;
+    border: 1px solid #e0d7ff;
+    border-radius: .75rem;
+    background: #f6f2ff;
+    color: #3e2b75;
+    font-size: .82rem;
+}
+
+.availability-note div { display: grid; gap: .16rem; }
+.note-icon { margin-top: .2rem; color: var(--primary); }
+
+.registration-progress { margin: 0 0 .5rem; color: var(--primary); font-size: .78rem; font-weight: 700; }
+
+.registration-section h3,
+.section-heading h3 {
+    margin: 0 0 .65rem;
+    font-size: .98rem;
+    letter-spacing: -.02em;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem 1rem;
+}
+
+.register-container .form-group { min-width: 0; margin: 0; }
+.register-container label span { color: #a72a3c; }
+.full-width { grid-column: 1 / -1; }
+
+.register-container input {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.85rem;
+    padding: .55rem .68rem;
+    border: 1px solid var(--border);
+    border-radius: .65rem;
+    color: var(--navy);
+    background: var(--white);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.register-container input::placeholder { color: #748097; opacity: 1; }
+
+.register-container input:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px #6545e826;
+}
+
+.form-hint {
+    display: block;
+    margin-top: .24rem;
+    color: var(--muted);
+    font-size: .74rem;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .75rem;
+    margin-bottom: .65rem;
+}
+
+.section-heading h3 { margin-bottom: .18rem; }
+.section-heading h3 i { margin-right: .26rem; color: var(--primary); }
+.section-heading p { margin: 0; color: var(--muted); font-size: .8rem; }
+
+.optional-label {
+    padding: .18rem .52rem;
+    border-radius: 2rem;
+    color: #5431cd;
+    background: var(--icon-bg);
+    font-size: .72rem;
+    font-weight: 650;
+}
+
+.degree-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.35fr) minmax(4.9rem, .6fr) auto;
+    gap: .55rem;
+    margin-bottom: .55rem;
+}
+
+.secondary-btn, .remove-degree {
+    min-height: 2.75rem;
+    padding: .4rem .62rem;
+    border: 1px solid #e0d7ff;
+    border-radius: .6rem;
+    color: #5431cd;
+    background: #f6f2ff;
+    font-size: .78rem;
+    font-weight: 650;
+}
+
+.secondary-btn:hover { background: var(--icon-bg); }
+.secondary-btn span { margin-right: .22rem; }
+.secondary-btn:disabled { opacity: .55; cursor: default; }
+.remove-degree { border-color: #f1c8cc; color: #a72a3c; background: var(--white); }
+.remove-degree:hover { background: #fff5f5; }
+.degree-actions, .degree-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: .38rem .55rem; }
+.degree-navigation { font-size: .75rem; color: var(--muted); }
+.form-actions { display: flex; gap: .6rem; margin-top: 1rem; }
+.form-actions .secondary-btn { padding-inline: 1rem; }
+
+.status-message { margin: 0; font-size: .86rem; }
+.status-message:not(:empty) { margin-top: .78rem; padding: .72rem .85rem; border-radius: .65rem; }
+.status-message.is-success { color: #096040; background: #e9f8ef; }
+.status-message.is-error { color: #a72a3c; background: #fff1f1; }
+.register-container .login-footer { text-align: center; }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 56rem) {
+    .register-shell { width: min(100% - 2.5rem, 74rem); min-height: calc(100svh - 4rem - 1px); }
+    .degree-entry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .remove-degree { justify-self: start; }
+}
+
+@media (max-width: 48rem) {
+    .register-shell { grid-template-columns: minmax(0, 1fr); width: min(100% - 1.75rem, 38rem); }
+    .register-shell .portal-intro { display: none; }
+    .register-container { grid-row: 1; }
+}
+
+@media (max-width: 35rem) {
+    .form-grid, .degree-entry { grid-template-columns: minmax(0, 1fr); }
+    .register-shell { align-content: start; padding-block: .75rem; }
+    .register-container { padding: .9rem; }
+    .card-header { margin-bottom: .7rem; }
+    .card-header .login-mark { flex-basis: 2.5rem; height: 2.5rem; font-size: 1.12rem; }
+    .register-container input { min-height: 2.75rem; }
+    .availability-note { margin-bottom: .75rem; padding: .55rem .65rem; }
+    .register-container .login-footer { margin-top: .7rem; }
+}
+
+@media (max-width: 35rem) and (max-height: 44rem) {
+    .register-shell { padding-block: .45rem; }
+    .register-container { padding: .75rem; }
+    .card-header { margin-bottom: .5rem; }
+    .card-header .login-mark, .availability-note .note-icon { display: none; }
+    .card-header h2 { font-size: clamp(1.25rem, 6vw, 1.55rem); }
+    .card-header .login-description { font-size: .78rem; line-height: 1.35; }
+    .availability-note { margin-bottom: .5rem; padding: .4rem .52rem; font-size: .75rem; line-height: 1.35; }
+    .registration-progress, .registration-section h3 { margin-bottom: .35rem; }
+    .form-grid { gap: .45rem; }
+    .register-container .form-group label { margin-bottom: .24rem; }
+    .form-actions { margin-top: .6rem; }
+    .register-container .login-footer { margin-top: .45rem; }
+    .degree-entry { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; }
+    .degree-entry .form-group:nth-child(-n+2) { grid-column: 1 / -1; }
+    .register-container:has([data-current-step]:not([data-current-step="0"])) :is(.availability-note, .login-description) { display: none; }
+    .degree-actions { column-gap: .35rem; }
+    .degree-actions .secondary-btn { padding-inline: .42rem; }
+    .degree-navigation { column-gap: .28rem; }
+}

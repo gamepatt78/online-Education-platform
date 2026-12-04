@@ -18,9 +18,9 @@ function writeData(file, data) {
 router.use(verifyToken, requireRole(['teacher']));
 
 function isCurrentTeacher(record, user) {
-  const recordEmail = typeof record.teacher_email === 'string' ? record.teacher_email.toLowerCase() : '';
-  return Number(record.teacher_id) === Number(user.id) ||
-    recordEmail === String(user.email || '').toLowerCase();
+  const recordEmail = typeof record.teacher_email === 'string' ? record.teacher_email.trim().toLowerCase() : '';
+  if (recordEmail) return recordEmail === String(user.email || '').toLowerCase();
+  return Number(record.teacher_id) === Number(user.id);
 }
 
 function getOwnedCourses(user) {
@@ -47,8 +47,8 @@ function getCourseStudents(courseId) {
       const email = String(enrollment.user_email || enrollment.email || '').toLowerCase();
       const id = Number(enrollment.user_id);
       const user = users.find(item =>
-        (Number.isSafeInteger(id) && Number(item.id) === id) ||
-        (email && String(item.email || '').toLowerCase() === email)
+        email ? String(item.email || '').toLowerCase() === email :
+          Number.isSafeInteger(id) && Number(item.id) === id
       );
       return {
         id: Number.isSafeInteger(id) && id > 0 ? id : Number(user && user.id) || null,
@@ -235,8 +235,8 @@ router.post('/attendance', (req, res) => {
     const email = String(record && record.user_email || '').trim().toLowerCase();
     const studentId = Number(record && record.student_id);
     const student = students.find(item =>
-      (Number.isSafeInteger(studentId) && studentId > 0 && item.id === studentId) ||
-      (email && item.email === email)
+      email ? item.email === email :
+        Number.isSafeInteger(studentId) && studentId > 0 && item.id === studentId
     );
     if (!student || !['present', 'absent', 'late'].includes(record.status) ||
         typeof record.remarks !== 'string' || record.remarks.length > 300) {

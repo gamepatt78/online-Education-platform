@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: learnspace-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:learnspace_dev}}
+    username: ${SPRING_DATASOURCE_USERNAME:${PGUSER:postgres}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${PGPASSWORD:}}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: false
+  sql:
+    init:
+      mode: never
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: false
+
+learnspace:
+  auth:
+    registration-open: ${LEARNSPACE_REGISTRATION_OPEN:true}
+  legacy:
+    directory: ${LEARNSPACE_LEGACY_DATA_DIR:../server/data}
+  cors:
+    allowed-origins: ${CORS_ORIGIN:http://localhost:5000,http://127.0.0.1:5000}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:}
+      expiration: ${JWT_EXPIRES_IN:PT168H}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+learnspace.storage.url: ${SUPABASE_URL:}
+learnspace.storage.bucket: ${LEARNSPACE_STORAGE_BUCKET:learnspace-private}
+learnspace.storage.key: ${LEARNSPACE_STORAGE_SERVICE_KEY:}
+spring.servlet.multipart.max-file-size: 5MB
+spring.servlet.multipart.max-request-size: 6MB

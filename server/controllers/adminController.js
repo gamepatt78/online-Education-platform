@@ -17,6 +17,7 @@ function publicUser(user) {
     designation: user.designation,
     role: user.role,
     is_active: user.is_active,
+    qualifications: Array.isArray(user.qualifications) ? user.qualifications : [],
     created_at: user.created_at
   };
 }

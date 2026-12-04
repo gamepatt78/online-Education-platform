@@ -11,6 +11,7 @@
   <script defer src="/student/js/pages/exam.js"></script>
      <link rel="stylesheet" href="/student/css/components/search.css">
 
+<link rel="stylesheet" href="/assets/css/assessment-work.css">
 </head>
 <body class="exam-page">
   <header class="header">
@@ -99,10 +100,17 @@
     <button type="submit" class="submit-btn" form="examForm"><i class="fas fa-paper-plane"></i> Submit Exam</button>
 
 
+<section id="assessment-work" data-mode="student-exams" aria-labelledby="assessment-work-title">
+  <h2 id="assessment-work-title">Official examinations</h2>
+  <div data-controls></div>
+  <p role="status"></p>
+  <div data-content></div>
+</section>
   </div>
 
   <script src="/student/js/shared/script.js"></script>
   <script src="/student/js/shared/search.js"></script>
 
+<script defer src="/assets/js/assessment-work.js"></script>
 </body>
 </html>

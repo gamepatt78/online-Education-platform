@@ -5,6 +5,7 @@ const path = require('path');
 const { verifyToken, requireRole } = require('../middleware/authMiddleware');
 const { Users } = require('../services/storageService');
 const db = require('../config/db');
+const formatDateOnly = require('../utils/dateOnly');
 
 const DATA_DIR = require('../config/dataDirectory');
 const PAYMENT_UNAVAILABLE_MESSAGE = 'Online payment is currently unavailable. Please contact the administrator for assistance.';
@@ -33,8 +34,9 @@ function writeData(file, data) {
 router.use(verifyToken, requireRole(['student']));
 
 function isCurrentStudent(record, user) {
-  const recordEmail = typeof record.user_email === 'string' ? record.user_email.toLowerCase() : '';
-  return Number(record.user_id) === Number(user.id) || recordEmail === String(user.email || '').toLowerCase();
+  const recordEmail = typeof record.user_email === 'string' ? record.user_email.trim().toLowerCase() : '';
+  if (recordEmail) return recordEmail === String(user.email || '').toLowerCase();
+  return Number(record.user_id) === Number(user.id);
 }
 
 function normalizeBillingTransaction(payment) {
@@ -78,18 +80,13 @@ function calculatePaidAmount(transactions) {
   };
 }
 
-function formatDate(value) {
-  if (!value) return '';
-  return value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10);
-}
-
 function publicProfile(user) {
   return {
     id: user.id,
     name: user.name || '',
     email: user.email || '',
     phone: user.phone || '',
-    dob: formatDate(user.dob),
+    dob: formatDateOnly(user.dob),
     designation: user.designation || 'Student'
   };
 }

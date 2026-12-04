@@ -58,6 +58,9 @@ exports.register = async (req, res) => {
       role: 'student',
       password_hash
     });
+    if (!newUser) {
+      return res.status(400).json({ success: false, message: 'An account with this email already exists.' });
+    }
 
     return res.status(201).json({
       success: true,
@@ -118,6 +121,9 @@ exports.registerTeacher = async (req, res) => {
       is_active: false,
       qualifications
     });
+    if (!newTeacher) {
+      return res.status(400).json({ success: false, message: 'An account with this email already exists.' });
+    }
 
     return res.status(201).json({
       success: true,

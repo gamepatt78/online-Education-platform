@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         showToast('Login successful! Redirecting...', 'success');
         setTimeout(() => {
-          window.location.href = 'home.html';
+          window.location.href = '/student/html/home.html';
         }, 800);
         return;
       } else {
@@ -57,15 +57,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
   if (passwordToggle && passwordInput) {
     passwordToggle.addEventListener('click', () => {
-      if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        passwordToggle.classList.remove('fa-eye');
-        passwordToggle.classList.add('fa-eye-slash');
-      } else {
-        passwordInput.type = 'password';
-        passwordToggle.classList.remove('fa-eye-slash');
-        passwordToggle.classList.add('fa-eye');
-      }
+      const reveal = passwordInput.type === 'password';
+      const icon = passwordToggle.querySelector('i') || passwordToggle;
+      passwordInput.type = reveal ? 'text' : 'password';
+      passwordToggle.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+      icon.classList.toggle('fa-eye', !reveal);
+      icon.classList.toggle('fa-eye-slash', reveal);
     });
   }
 });
@@ -74,10 +71,12 @@ document.addEventListener('DOMContentLoaded', function() {
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = `custom-toast ${type}`;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
   toast.style.cssText = `
     position: fixed;
     top: 24px;
     right: 24px;
+    max-width: calc(100vw - 48px);
     padding: 14px 20px;
     background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#4f46e5'};
     color: #fff;

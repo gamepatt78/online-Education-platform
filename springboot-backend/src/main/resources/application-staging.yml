@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+learnspace:
+  legacy:
+    directory: ${LEARNSPACE_LEGACY_DATA_DIR}
+  monitor:
+    images-dir: ${LEARNSPACE_MONITOR_IMAGES_DIR}
+  cors:
+    allowed-origins: ${CORS_ORIGIN}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

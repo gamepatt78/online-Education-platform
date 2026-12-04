@@ -30,6 +30,8 @@ async function runMigration() {
   try {
     pool = new Pool(getDatabaseConfig());
     client = await pool.connect();
+    // One migration runner at a time, including creation of the ledger.
+    await client.query('SELECT pg_advisory_lock($1, $2)', [1387921921, 1]);
     console.log('Connected to PostgreSQL database.');
 
     await client.query(`
@@ -81,7 +83,8 @@ async function runMigration() {
     console.error('Migration failed. Check database connectivity and migration SQL.');
     throw error;
   } finally {
-    if (client) client.release();
+    // Dispose of the session so PostgreSQL releases its advisory lock even on failure.
+    if (client) client.release(true);
     if (pool) await pool.end();
   }
 }

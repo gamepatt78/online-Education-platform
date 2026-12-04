@@ -44,12 +44,22 @@ if (process.env.NODE_ENV !== 'test') {
       isConnected = false;
     });
   } catch (e) {
-    console.log('ℹ️ [PostgreSQL 18] Standby mode:', e.message);
+    console.warn('PostgreSQL pool initialization failed.');
   }
 }
 
 module.exports = {
   pool,
+  checkReadiness: async () => {
+    if (!pool) return false;
+    try {
+      await pool.query({ text: 'SELECT 1', query_timeout: 3000 });
+      isConnected = true;
+    } catch {
+      isConnected = false;
+    }
+    return isConnected;
+  },
   isPostgresConnected: () => isConnected,
   query: async (text, params) => {
     if (pool && isConnected) {

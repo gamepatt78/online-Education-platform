@@ -203,10 +203,4 @@ INSERT INTO categories (name, slug, description, icon) VALUES
 ('Business', 'business', 'Entrepreneurship, Marketing and Finance', 'fas fa-chart-line')
 ON CONFLICT (slug) DO NOTHING;
 
--- Demo Password hash for '123' using bcrypt (cost 10)
--- $2a$10$wT8Kz4r7rT2v8kF6K...
-INSERT INTO users (name, email, password_hash, designation, role) VALUES
-('Demo Student', 'Frank@gmail.com', '$2a$10$7rX.7Yw678FpXoZzI0lJke5u9P/Y/fQ9gW1bE4F8dYf6h7j8k9l0m', 'Student', 'student'),
-('Fatima Zahra', 'Fatima@gmail.com', '$2a$10$7rX.7Yw678FpXoZzI0lJke5u9P/Y/fQ9gW1bE4F8dYf6h7j8k9l0m', 'Senior Student', 'student'),
-('Instructor John', 'john.instructor@edu.com', '$2a$10$7rX.7Yw678FpXoZzI0lJke5u9P/Y/fQ9gW1bE4F8dYf6h7j8k9l0m', 'Senior Computer Science Instructor', 'teacher')
-ON CONFLICT (email) DO NOTHING;
+-- Provision accounts through the application or approved administrator tooling.

@@ -1,0 +1,7 @@
+spring:
+  config:
+    import: classpath:application-staging.yml
+  datasource:
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 0

@@ -13,19 +13,25 @@ function renderTeachers(teachers) {
   const tbody = document.getElementById('teachers-table-body');
   if (!tbody) return;
   if (!teachers.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No teachers found.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No teachers found.</td></tr>';
     return;
   }
 
   tbody.innerHTML = teachers.map(t => {
     const id = Number.isSafeInteger(Number(t.id)) ? Number(t.id) : 0;
     const active = t.is_active !== false;
+    const qualifications = Array.isArray(t.qualifications) && t.qualifications.length
+      ? t.qualifications.map(item =>
+        `${escapeHTML(item.degree)} — ${escapeHTML(item.university)} (${escapeHTML(item.year)})`
+      ).join('<br>')
+      : '—';
     return `
     <tr>
       <td>#${escapeHTML(id)}</td>
       <td style="font-weight: 600;">${escapeHTML(t.name)}</td>
       <td>${escapeHTML(t.email)}</td>
       <td>${escapeHTML(t.designation || 'Instructor')}</td>
+      <td>${qualifications}</td>
       <td>
         <span class="badge ${active ? 'badge-success' : 'badge-danger'}">
           ${active ? 'Active' : 'Deactivated'}

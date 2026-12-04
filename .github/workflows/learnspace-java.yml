@@ -1,0 +1,57 @@
+name: Learnspace Java verification
+
+on:
+  pull_request:
+    paths:
+      - springboot-backend/**
+      - db/migrations/**
+      - design/**
+      - deploy/prepare-vercel.js
+      - .github/workflows/learnspace-java.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: learnspace_test
+          POSTGRES_USER: learnspace_test
+          POSTGRES_PASSWORD: local-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U learnspace_test -d learnspace_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: local-ci-only
+      LEARNSPACE_TEST_DB_URL: jdbc:postgresql://localhost:5432/learnspace_test
+      LEARNSPACE_TEST_DB_USER: learnspace_test
+      LEARNSPACE_TEST_DB_PASSWORD: local-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Prepare test schema
+        run: |
+          for migration in springboot-backend/src/main/resources/db/migration/*.sql; do
+            psql -X -v ON_ERROR_STOP=1 -h localhost -U learnspace_test -d learnspace_test -f "$migration"
+          done
+      - name: Verify Java and PostgreSQL
+        run: mvn -B -f springboot-backend/pom.xml -Dlearnspace.postgres.tests=true clean verify
+      - name: Build Java image
+        run: docker build -t learnspace-ci springboot-backend
+      - name: Verify runtime image and frontend artifact
+        run: |
+          test "$(docker image inspect --format '{{.Config.User}}' learnspace-ci)" = '10001:10001'
+          node deploy/prepare-vercel.js https://backend.example.invalid "$RUNNER_TEMP/learnspace-frontend"
+          test -s "$RUNNER_TEMP/learnspace-frontend/index.html"
+          test -s "$RUNNER_TEMP/learnspace-frontend/vercel.json"

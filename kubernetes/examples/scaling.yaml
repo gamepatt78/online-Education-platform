@@ -1,0 +1,31 @@
+# Apply only after metrics and multi-instance correctness are verified.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: learnspace-backend
+  namespace: learnspace
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: learnspace-backend
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: learnspace-backend
+  namespace: learnspace
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: learnspace-backend

@@ -15,20 +15,17 @@ class MonitorServerAuthorizationTests(unittest.TestCase):
     def setUp(self):
         self.working_directory = os.getcwd()
         self.temporary_directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary_directory.cleanup)
         os.chdir(self.temporary_directory.name)
+        self.addCleanup(os.chdir, self.working_directory)
         self.token_environment = patch.dict(os.environ, {"MONITOR_SERVER_TOKEN": TEST_TOKEN})
         self.token_environment.start()
+        self.addCleanup(self.token_environment.stop)
 
         spec = importlib.util.spec_from_file_location("monitor_server_under_test", MONITOR_SERVER)
         self.monitor_server = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.monitor_server)
         self.client = self.monitor_server.app.test_client()
-
-    def tearDown(self):
-        self.token_environment.stop()
-        self.monitor_server.db.close()
-        os.chdir(self.working_directory)
-        self.temporary_directory.cleanup()
 
     def test_log_endpoints_require_a_valid_bearer_token(self):
         self.assertEqual(self.client.get("/api/logs").status_code, 401)

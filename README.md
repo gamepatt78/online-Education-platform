@@ -85,6 +85,7 @@ The project is a learning-platform prototype. Practice exam results are persiste
 | Express.js 5 | Serves the frontend and JSON APIs. |
 | PostgreSQL and SQL | Optional relational persistence and schema. PostgreSQL is not the source of truth for every module. |
 | JSON files | Fallback/local persistence and storage for a number of student, teacher, and admin resources. |
+| Java 21 / Spring Boot 3.5.16 | Isolated backend migration target in `springboot-backend/`; Express remains the normal application entry point. |
 | Python Flask | Separate optional legacy web app and monitoring service; neither replaces the primary Express server. |
 
 Key root npm dependencies include Express, `pg`, `bcryptjs`, `jsonwebtoken`, `dotenv`, `cors`, and `body-parser`. `html-pdf` is also declared for a PDF utility, although its browser-loaded path uses Node-specific APIs. Other declared packages (`mongoose`, `mysql`, `mysql2`, `pg-hstore`, and `@fortawesome/fontawesome-free`) had no direct import found in the primary authored application during the audit; checked-in Font Awesome assets are used by the pages. The separate Python requirements are in [`design/requirements.txt`](design/requirements.txt).
@@ -104,10 +105,46 @@ flowchart LR
     C --> PG[(PostgreSQL, when configured)]
     C --> J[(JSON files, fallback and module storage)]
     E -->|static files| UI
+    E -. development-only API proxy .-> SB[Spring Boot migration backend]
+    SB --> PG
+    SB --> J
     L[Optional Flask legacy services] -->|separate ports and persistence| DB2[(MySQL or SQLite)]
 ```
 
 The Flask site and monitor are separate processes: [`design/app.py`](design/app.py) is the legacy site, and [`design/monitor_server.py`](design/monitor_server.py) is a monitor service using SQLite. The legacy site also contains older MySQL-dependent form routes.
+
+### Spring Boot migration status
+
+The isolated [`springboot-backend/`](springboot-backend/) module implements 56
+of the 57 Express API method-path patterns. In development only,
+[`server/middleware/springStudentReads.js`](server/middleware/springStudentReads.js)
+can forward those 56 routes to a loopback Spring process; `GET /api/health`,
+static assets, and unknown paths remain on Express. Proxy coverage is not
+proof that every response or browser workflow is compatible. The student
+profile DOB fix has automated and browser verification. Representative
+workflows also cover student registration, login, catalog, enrollment, exam
+results, certificates, and billing; teacher registration/approval, courses,
+assignments, attendance, reports, and enrolled-student roster; and admin
+approval, dashboard, course/category administration, notifications, settings,
+and reports. All 26 proxied GET API patterns matched between Spring and
+Express. Seventeen representative mutation requests also matched in live
+paired checks. That comparison exposed and fixed a stale student name in
+teacher attendance rosters after a Spring profile update. The Maven suite
+passed all 39 tests, including 12 PostgreSQL-backed tests, and `npm.cmd test`
+passed. The live API smoke suite passed 58 checks and the frontend check
+verified 13 pages and 39 static assets. Not all writes or browser workflows
+are certified, so migration is not complete; see the
+[latest local verification](springboot-backend/docs/LOCAL_VERIFICATION.md)
+for exact test results, cleanup, and limitations.
+See the [API inventory](springboot-backend/docs/API_COMPATIBILITY.md),
+[migration plan](springboot-backend/docs/MIGRATION_PLAN.md), and
+[latest local verification](springboot-backend/docs/LOCAL_VERIFICATION.md).
+
+Keep the proxy disabled outside development. When enabled, Spring handles
+proxied writes to shared JSON datasets; do not run Express and Spring as
+simultaneous writers. For development rollback, unset
+`LEARNSPACE_SPRING_STUDENT_ORIGIN` and restart Express. No production routing
+or data was changed.
 
 ## Project structure
 
@@ -140,6 +177,7 @@ Online Education/
 │   ├── services/                    PostgreSQL/JSON persistence services
 │   ├── data/                        Local JSON data (do not commit real records)
 │   └── server.js                    Primary Express entry point
+├── springboot-backend/              Isolated Java migration target and verification docs
 ├── test/
 │   ├── api/                         Isolated API integration/security test
 │   ├── e2e/, integration/, unit/     Sample tests
@@ -488,3 +526,15 @@ No test result is asserted here. Run the command in your environment to verify t
 ## License
 
 [`package.json`](package.json) declares the package license as **ISC**. A root-level `LICENSE` file was not found; add one if the project is intended for public distribution so the license terms are explicit.
+
+Local Java deployment instructions are available in [Docker Compose setup](docs/DOCKER_SETUP.md) and [Kubernetes setup](docs/KUBERNETES_SETUP.md). Review [database migration status](docs/DATABASE_MIGRATION_STATUS.md) before using an external database.
+
+## Spring Boot and public demo preparation
+
+See the [local Kubernetes setup](docs/KUBERNETES_SETUP.md), [deployment audit](docs/LEARNSPACE_REDEPLOYMENT_AUDIT.md) and [public demo preparation](docs/LEARNSPACE_PUBLIC_DEPLOYMENT.md) for the Java 21 backend, PostgreSQL V12 rehearsal, provider limits and release gates. The public demo requires separate synthetic data and approval before provisioning.
+
+The active public target is now Render Free with a Java 21 Docker backend, Vercel Hobby and Supabase Free. Kubernetes remains local. See the [public deployment guide](docs/LEARNSPACE_PUBLIC_DEPLOYMENT.md) and [Render dashboard settings](docs/RENDER_DEPLOYMENT.md). Wait for the listed staging gates before clicking Deploy.
+
+The [migration report](docs/MIGRATION_REPORT.md) documents the read-only historical monitoring dry-run and the isolated import rehearsal.
+
+The isolated release branch uses selected application, test and deployment sources. Its Render environment template leaves passwords, JWT and Storage keys blank. Confirm the [staging rehearsal and publication gates](docs/RENDER_DEPLOYMENT.md) before publishing it.

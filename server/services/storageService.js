@@ -75,6 +75,8 @@ const Users = {
 
   async create(user) {
     let createdUser = null;
+    const email = user.email.toLowerCase();
+    if (readLocal('users').some(record => record.email.toLowerCase() === email)) return null;
     const qualifications = Array.isArray(user.qualifications) ? user.qualifications : [];
     const isActive = user.is_active !== false;
     if (db.isPostgresConnected()) {
@@ -96,12 +98,18 @@ const Users = {
         );
         createdUser = res.rows[0];
       } catch (err) {
+        if (err.code === '23505') {
+          const existing = await db.query('SELECT 1 FROM users WHERE LOWER(email) = $1', [email]);
+          if (existing.rowCount > 0) return null;
+          throw err;
+        }
         console.warn('PostgreSQL user insert failed; using local JSON fallback.');
       }
     }
 
     // Always mirror to local store for reliability
     const users = readLocal('users');
+    if (!createdUser && users.some(record => record.email.toLowerCase() === email)) return null;
     const localUser = {
       id: createdUser ? createdUser.id : users.length + 1,
       name: user.name,
