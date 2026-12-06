@@ -14,6 +14,7 @@ import com.learnspace.backend.entity.User;
 import com.learnspace.backend.exception.ApiException;
 import com.learnspace.backend.repository.LegacyReadStore;
 import com.learnspace.backend.repository.UserRepository;
+import com.learnspace.backend.security.AuthPasswordEncoder;
 import com.learnspace.backend.security.JwtService;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -29,7 +30,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCrypt;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,8 +43,6 @@ public class AuthService {
     private final JwtService jwt;
     private final boolean registrationOpen;
     private final ObjectProvider<LegacyReadStore> legacyStore;
-    private final BCryptPasswordEncoder passwords = new BCryptPasswordEncoder(10);
-
     @Autowired
     public AuthService(UserRepository users, JwtService jwt,
                        @Value("${learnspace.auth.registration-open}") boolean registrationOpen,
@@ -86,7 +84,7 @@ public class AuthService {
                 || legacyUsers.stream().anyMatch(user -> email.equals(normalize(user.path("email").asText(""))))) {
             throw RegistrationValidator.invalid(DUPLICATE_EMAIL);
         }
-        User user = new User(request.name().strip(), email, passwords.encode(request.password()), request.phone(),
+        User user = new User(request.name().strip(), email, AuthPasswordEncoder.encode(request.password()), request.phone(),
                 dob, designation, teacher ? "teacher" : "student", !teacher, qualifications);
         try {
             user = users.saveAndFlush(user);

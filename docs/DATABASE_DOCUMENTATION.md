@@ -94,7 +94,9 @@ erDiagram
    ```
 2. Configure `.env` with your credentials:
    ```ini
-   DATABASE_URL=postgresql://<USER>:<PASSWORD>@<HOST>:5432/<DATABASE>
+   DATABASE_URL=postgresql://<HOST>:5432/<DATABASE>
+   DATABASE_USERNAME=<USER>
+   DATABASE_PASSWORD=<PASSWORD>
    ```
 3. Run the automated migration tool:
    ```bash

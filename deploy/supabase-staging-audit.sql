@@ -3,6 +3,15 @@
 BEGIN READ ONLY;
 SELECT current_user, current_database(), current_schema();
 
+SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls
+FROM pg_roles
+WHERE rolname IN (
+    'learnspace_staging_owner',
+    'learnspace_staging_runtime',
+    'learnspace_staging_diagnostics'
+)
+ORDER BY rolname;
+
 SELECT to_regclass('learnspace_staging.flyway_schema_history') AS flyway_history;
 SELECT name, COALESCE(has_schema_privilege(current_user, n.oid, 'CREATE'), false) AS may_create
 FROM (VALUES ('learnspace_staging'), ('public')) AS schemas(name)

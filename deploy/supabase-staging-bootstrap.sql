@@ -2,7 +2,9 @@
 -- Fresh staging only. A pre-existing role or schema aborts the transaction.
 BEGIN;
 CREATE ROLE learnspace_staging_owner NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
-CREATE ROLE learnspace_staging_runtime NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+-- Spring connects directly as this least-privilege role. Set its password
+-- separately with interactive `psql \password`; never store one in this file.
+CREATE ROLE learnspace_staging_runtime LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE learnspace_staging_diagnostics NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 
 CREATE SCHEMA learnspace_staging AUTHORIZATION learnspace_staging_owner;
@@ -24,4 +26,14 @@ BEGIN
     END IF;
 END
 $check$;
+
+DO $verify_role_policy$
+BEGIN
+    IF NOT (SELECT rolcanlogin FROM pg_roles WHERE rolname = 'learnspace_staging_runtime')
+       OR (SELECT rolcanlogin FROM pg_roles WHERE rolname = 'learnspace_staging_owner')
+       OR (SELECT rolcanlogin FROM pg_roles WHERE rolname = 'learnspace_staging_diagnostics') THEN
+        RAISE EXCEPTION 'Staging login policy mismatch: runtime must LOGIN; owner and diagnostics must NOLOGIN';
+    END IF;
+END
+$verify_role_policy$;
 COMMIT;
